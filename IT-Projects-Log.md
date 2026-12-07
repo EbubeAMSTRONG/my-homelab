@@ -197,15 +197,87 @@ What I'd do differently next time:
 Cleanup / wipe:
 - Not wiped — this was a fix, not a rebuild
 
+---
+
+## Project 6 — Ubuntu WSL Sandbox on the Laptop
+
+Date: 7 Dec 2026
+Goal: Build a safe Ubuntu sandbox on the Windows laptop to practise Linux, SSH, networking and web hosting without breaking Windows — using WSL, which was already on the laptop.
+
+What I built:
+- Ubuntu 26.04.1 LTS (Resolute) in WSL 2 on the Windows laptop
+- WSL 2.7.10.0, kernel 6.18.33.2, systemd used, username `amstr`, hostname DESKTOP-K1FJ0H5
+- Laptop confirmed: AMD Ryzen AI 7 350 w/ Radeon 860M, 8 cores / 16 threads, 16GB RAM (11,535 MB visible to WSL)
+- Updated Ubuntu and installed the homelab toolkit: OpenSSH server, Nmap, curl, git, Python 3.14.3
+
+Commands I used:
+- In PowerShell: `wsl --list --verbose` — showed only `docker-desktop`, no Ubuntu yet
+- In PowerShell: `wsl --install -d Ubuntu`
+- In Ubuntu: `sudo apt update && sudo apt upgrade -y` — 183 packages upgraded, 214 MB downloaded
+- In Ubuntu: `sudo apt install openssh-server nmap curl git python3 -y`
+- In Ubuntu: `ip a`, `nmap -sT localhost`, `python3 -m http.server 8080`
+- Backup (snapshot) in PowerShell: `wsl --shutdown`, then `wsl --export Ubuntu C:\Users\amstr\ubuntu-backup.tar`
+- Make Ubuntu the default in PowerShell: `wsl --set-default Ubuntu`
+
+What went wrong, and how I fixed it:
+- Error: typing `wsl` on its own opened docker-desktop, not Ubuntu — prompt was `DESKTOP-K1FJ0H5:/mnt/host/c/Users/amstr#`, and `ubuntu` / `wsl --list` said "not found" inside it
+  - Cause: WSL was already installed, but only Docker Desktop's own hidden Linux distro was in it. There was no Ubuntu distro installed yet.
+  - Fix: installed Ubuntu with `wsl --install -d Ubuntu`, created user `amstr`, then set it as default with `wsl --set-default Ubuntu` so `wsl` opens Ubuntu next time.
+
+Result / proof:
+```
+$ lsb_release -a
+Distributor ID: Ubuntu
+Description:    Ubuntu 26.04.1 LTS
+Release:        26.04
+Codename:       resolute
+```
+```
+$ ip a
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500
+    inet 172.31.186.108/20 brd 172.31.191.255 scope global eth0
+```
+```
+$ nmap -sT localhost
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-07 14:16 +0000
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.00028s latency).
+Not shown: 999 closed tcp ports (conn-refused)
+PORT   STATE SERVICE
+22/tcp open  ssh
+
+Nmap done: 1 IP address (1 host up) scanned in 0.12 seconds
+```
+```
+$ python3 -m http.server 8080
+Serving HTTP on 0.0.0.0 port 8080 (http://0.0.0.0:8080/) ...
+```
+- 22/tcp open = OpenSSH server is running in WSL
+- 172.31.186.108 is WSL's internal NAT IP — different from the phone's Wi-Fi IP (10.20.1.31), because WSL is behind NAT on Windows, not directly on home Wi-Fi
+- Python web server on port 8080 works, accessible from Windows at http://localhost:8080
+- Size: WSL Ubuntu is about 1-2GB to start, much lighter than a 20GB VirtualBox VM
+
+What I learned:
+- WSL is a sandbox too — break Ubuntu in WSL, Windows is untouched
+- WSL export / import is the backup, like a VirtualBox snapshot: export to a `.tar` file when clean, unregister and import it back to restore
+- WSL networking is NAT, so it gets a 172.31.x.x IP, not a home Wi-Fi IP — a VirtualBox VM with Bridged Adapter would get a real home-network IP instead
+
+What I'd do differently next time:
+- Check `wsl --list --verbose` first, before assuming Ubuntu is already installed — docker-desktop is not a usable Ubuntu distro
+
+Cleanup / wipe:
+- Not wiped — this is now the laptop sandbox for future projects. Backup file: `C:\Users\amstr\ubuntu-backup.tar` (export after a clean install, restore with `wsl --import`)
+
 ## Homelab plan — zero-cost, from the plan Amstrong shared 6 Dec 2026
 
 Equipment:
 - Samsung Galaxy A15 — Termux, SSH, Python, Nmap
-- Windows 11 laptop — 16GB RAM, main workstation and VMs
+- Windows 11 laptop — AMD Ryzen AI 7 350 w/ Radeon 860M, 8 cores / 16 threads, 16GB RAM, main workstation and VMs — confirmed 7 Dec 2026
+- Ubuntu 26.04.1 LTS in WSL 2 — laptop sandbox, DONE 7 Dec 2026, Project 6 above
 - 256GB M.2 SSD — left disconnected for now, to be checked later for OTG / enclosure compatibility with the phone. Don't buy an enclosure or hub yet.
 - Home router — Wi-Fi network connecting all lab devices
 
-Note: RAM and processor are different — plan around 16GB RAM until the actual CPU is identified. Run `msinfo32` on Windows (Win + R, type msinfo32), find Processor, and send the exact name, plus how much free space the laptop has.
+Note: laptop processor confirmed 7 Dec 2026 — AMD Ryzen AI 7 350. Free disk space still to confirm.
 
 Laptop RAM budget (16GB):
 - Windows 11 and background apps: 8-10GB
@@ -220,11 +292,12 @@ Installation order:
    - `termux-change-repo`, then `pkg update && pkg upgrade -y`
    - `pkg install openssh python git nmap curl dnsutils -y`
    - Verify: `ssh -V`, `python --version`, `git --version`, `nmap --version`
-3. VirtualBox — Windows — next
-4. Ubuntu Server — Windows VM, 2GB RAM initially — next
-5. Wireshark — Windows
-6. Cisco Packet Tracer — Windows, via NetAcad
-7. Kali Linux — Windows VM, later, 2-4GB
+3. WSL Ubuntu — Windows — DONE 7 Dec 2026, Project 6 above
+4. VirtualBox — Windows — next
+5. Ubuntu Server — Windows VM, 2GB RAM initially — next
+6. Wireshark — Windows
+7. Cisco Packet Tracer — Windows, via NetAcad
+8. Kali Linux — Windows VM, later, 2-4GB
 
 Roadmap (7 projects):
 1. Linux server — SSH, users, permissions — DONE, Projects 1-2 above

@@ -5,7 +5,8 @@ A zero-cost home lab built from a repurposed phone and a Windows laptop — buil
 ## Equipment
 
 - **Samsung Galaxy A15** — Termux Linux server, SSH, Python, Nmap
-- **Windows 11 laptop** — 16GB RAM, main workstation and VMs
+- **Windows 11 laptop** — AMD Ryzen AI 7 350, 8 cores / 16 threads, 16GB RAM, main workstation and VMs
+- **Ubuntu 26.04.1 LTS in WSL 2** — laptop sandbox, SSH, Nmap, Python web hosting
 - **256GB M.2 SSD** — left disconnected for now, to be checked later for OTG / enclosure compatibility
 - **Home router** — Wi-Fi network connecting all lab devices
 
@@ -18,6 +19,7 @@ A zero-cost home lab built from a repurposed phone and a Windows laptop — buil
 | 3 | Python Web Hosting | Website hosted on the phone on port 8080, accessed from laptop |
 | 4 | First Nmap Scan | Network scanning, port identification, service discovery |
 | 5 | SSH Troubleshooting: IP Changed | Diagnosing timed out / refused connections, DHCP IP change |
+| 6 | Ubuntu WSL Sandbox on the Laptop | Ubuntu 26.04.1 LTS in WSL 2, SSH on port 22, Nmap scan, Python web server on port 8080 |
 
 Full write-up for every project — commands, errors, fixes, and proof — is in:
 
