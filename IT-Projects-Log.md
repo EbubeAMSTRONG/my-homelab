@@ -1,0 +1,278 @@
+# Amstrong's IT Projects Log
+
+Home server: repurposed Samsung Galaxy A15 phone, Termux, 256GB SSD.
+Server IP at the time: 192.168.1.205 on 6 Dec 2026 — changed to 10.20.1.31 on 7 Dec 2026 (see Project 5). Always check the current IP before SSH.
+Rule: keep this file on laptop / Drive / GitHub, NOT only on the phone server, so wiping the phone doesn't lose the proof.
+
+---
+
+## Project 1 — Termux Linux Environment
+
+Date: 6 Dec 2026
+Goal: Turn the old Galaxy A15 into a Linux server with Termux.
+
+What I built:
+- Termux Linux environment on the Samsung Galaxy A15
+- Working package setup so installs were fast enough to use
+
+Commands I used:
+- `termux-change-repo` — changed mirrors
+
+What went wrong, and how I fixed it:
+- Error: Termux was kind of slow when installing / updating packages
+- Fix: Changed mirrors to everything in `termux-change-repo`
+
+Result / proof:
+- Termux working and usable as a Linux environment on the phone
+
+What I'd do differently next time:
+- Set the mirrors first, before installing other packages
+
+Cleanup / wipe:
+- Not wiped yet — this is the base for Projects 2-4
+
+---
+
+## Project 2 — SSH Remote Administration
+
+Date: 6 Dec 2026
+Goal: Log into the phone server remotely from my Windows laptop.
+
+What I built:
+- SSH server running in Termux on the Galaxy A15
+- Remote login from Windows PowerShell
+
+Commands I used:
+- `sshd`
+- From laptop: `ssh u0_a579@192.168.1.205 -p 8022`
+
+What went wrong, and how I fixed it:
+- No major problems — Amstrong already knew SSH
+
+Result / proof:
+- SSH working on port 8022/tcp
+- Logged in from Windows laptop as u0_a579@192.168.1.205
+- Confirmed later by Nmap: 8022/tcp open
+
+What I'd do differently next time:
+- Note: SSH is port 8022, Python web hosting is port 8080 — don't mix them up
+
+Cleanup / wipe:
+- Not wiped yet — needed for Projects 3-4
+
+---
+
+## Project 3 — Python Web Hosting
+
+Date: 6 Dec 2026
+Goal: Host a website from the phone server and access it from the Windows laptop.
+
+What I built:
+- Python HTTP web server running on the Galaxy A15
+- Website hosted on the phone, accessed from the Windows laptop
+- Milestone 3 completed: working client-server system
+
+Commands I used:
+- Python HTTP server on port 8080
+
+What went wrong, and how I fixed it:
+- Error: Python web hosting did not work at first because the phone slept and SSH went out
+- Fix: Had to redo everything — keep Termux running, use `termux-wake-lock`, keep the phone charging and on Wi-Fi, don't swipe Termux away
+
+Result / proof:
+- Website hosted on Samsung Galaxy A15 and accessed from Windows laptop
+- Milestone 3 completed
+
+What I'd do differently next time:
+- Run `termux-wake-lock` first, before starting the server, so Android doesn't sleep / kill Termux
+
+Cleanup / wipe:
+- Not wiped yet — needed for Project 4
+
+---
+
+## Project 4 — First Nmap Scan
+
+Date: 6 Dec 2026, 00:20
+Goal: Verify with Nmap that the SSH and web services on the phone were actually open.
+
+What I built:
+- First network security investigation with Nmap
+- Scanned only my own Samsung: 192.168.1.205
+
+Commands I used:
+- `nmap -sT -p 8022,8080 192.168.1.205`
+- `-sT` = TCP connect scan, `-p` = ports to check
+
+What went wrong, and how I fixed it:
+- No major problems — scan completed in 0.57 seconds
+
+Result / proof:
+```
+$ nmap -sT -p 8022,8080 192.168.1.205
+Starting Nmap 7.993 ( https://nmap.org ) at 2026-12-06 00:20 +0000
+Nmap scan report for 192.168.1.205
+Host is up (0.00062s latency).
+
+PORT     STATE SERVICE
+8022/tcp open  oa-system
+8080/tcp open  http-proxy
+
+Nmap done: 1 IP address (1 host up) scanned in 0.57 seconds
+```
+- 8022/tcp open = SSH remote administration (Nmap guesses the service name as `oa-system`, but we know it's SSH)
+- 8080/tcp open = Python HTTP web server (Nmap guesses `http-proxy`)
+- Milestone 4 completed — 4 of 7 milestones done
+
+What I learned:
+- A server can run multiple services at the same time, each on a different port
+- TCP connectivity, port identification, network scanning, service discovery
+
+What I'd do differently next time:
+- Run the `-sV` version scan next: `nmap -sV -p 8022,8080 127.0.0.1`, and `curl -I http://127.0.0.1:8080`
+
+Cleanup / wipe:
+- Not wiped yet
+
+---
+
+## Project 5 — SSH Troubleshooting: IP Changed (7 Dec 2026)
+
+Date: 7 Dec 2026
+Goal: Log into the phone server again from Windows, after it stopped responding at the old IP.
+
+What happened:
+- Tried the old address from 6 Dec, and it failed 3 times:
+```
+PS C:\Users\amstr> ssh u0_a579@192.168.1.205 -p 8022
+ssh: connect to host 192.168.1.205 port 8022: Connection aborted
+PS C:\Users\amstr> ssh u0_a579@192.168.1.205 -p 8022
+ssh: connect to host 192.168.1.205 port 8022: Connection timed out
+PS C:\Users\amstr> ssh u0_a579@192.168.1.205 -p 8080
+ssh: connect to host 192.168.1.205 port 8080: Connection timed out
+```
+
+What went wrong, and how I fixed it:
+- Error 1 — `Connection aborted` / `Connection timed out` on 192.168.1.205, port 8022
+  - Cause: the phone's IP had changed. It was no longer 192.168.1.205. The laptop was trying to reach a device that wasn't there any more — the router had given the phone a new address by DHCP, or the phone was on a different Wi-Fi network.
+  - Fix: found the phone's current IP on the phone (Settings → Wi-Fi → connected network). New IP was 10.20.1.31.
+- Error 2 — Tried SSH on port 8080
+  - Cause: 8080 is the Python web server port, not SSH. SSH on Termux is 8022.
+  - Fix: use `-p 8022` for SSH, `-p 8080` is only for the website.
+- Error 3 — `Connection refused` on the new IP, port 8080
+  - `ssh u0_a579@10.20.1.31 -p 8080` → `Connection refused`
+  - Cause: nothing was listening on 8080 at that moment — the Python web server wasn't running. Refused is different from timed out: timed out = no route / host not reachable, refused = host is reachable, but no service on that port.
+  - Fix: use the right port, 8022, for SSH.
+- Host key warning on first login to the new IP — this is normal, not an error:
+```
+The authenticity of host '[10.20.1.31]:8022' can't be established.
+ED25519 key fingerprint is SHA256:+JMK7L80QoToX3j6YOlGFZOwdTOZDAIEgnewMp6Jj/M.
+This host key is known by the following other names/addresses:
+    C:\Users\amstr/.ssh/known_hosts:7: [192.168.1.205]:8022
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added '[10.20.1.31]:8022' (ED25519) to the list of known hosts.
+```
+  - Cause: SSH had seen this same phone before, but at the old IP 192.168.1.205. The new IP 10.20.1.31 was unknown, so it asked to confirm.
+  - Fix: typed `yes`, checked the fingerprint matched the phone, and it was added to known_hosts.
+
+Result / proof — login succeeded:
+```
+PS C:\Users\amstr> ssh u0_a579@10.20.1.31 -p 8022
+u0_a579@10.20.1.31's password:
+Welcome to Termux!
+~ $
+```
+
+What I learned:
+- Always check the phone's current IP before SSH — DHCP can change it, especially after a restart or a different Wi-Fi network. 192.168.1.205 was the old IP, 10.20.1.31 is the new one.
+- SSH = port 8022, Python web = port 8080. Don't mix them up.
+- `Connection timed out` = host not reachable at that IP. `Connection refused` = host is reachable, but no service on that port.
+- A host-key warning on a new IP is expected when the same device moves IP — verify the fingerprint, then accept it.
+
+What I'd do differently next time:
+- Set a static IP / DHCP reservation on the router for the phone, so the IP doesn't keep changing
+- Or, before SSH, run `ip a` in Termux on the phone to confirm the current IP
+- Keep a note of the current IP at the top of this log — updated 7 Dec 2026: 10.20.1.31
+
+Cleanup / wipe:
+- Not wiped — this was a fix, not a rebuild
+
+## Homelab plan — zero-cost, from the plan Amstrong shared 6 Dec 2026
+
+Equipment:
+- Samsung Galaxy A15 — Termux, SSH, Python, Nmap
+- Windows 11 laptop — 16GB RAM, main workstation and VMs
+- 256GB M.2 SSD — left disconnected for now, to be checked later for OTG / enclosure compatibility with the phone. Don't buy an enclosure or hub yet.
+- Home router — Wi-Fi network connecting all lab devices
+
+Note: RAM and processor are different — plan around 16GB RAM until the actual CPU is identified. Run `msinfo32` on Windows (Win + R, type msinfo32), find Processor, and send the exact name, plus how much free space the laptop has.
+
+Laptop RAM budget (16GB):
+- Windows 11 and background apps: 8-10GB
+- One VM at a time: 2-4GB
+- Don't run Ubuntu and Kali VMs at the same time at first
+- Use Packet Tracer without a VM, Wireshark directly on Windows
+
+Installation order:
+1. Termux — Samsung — DONE
+2. OpenSSH, Python, Git, Nmap — Samsung — DONE
+   - Fix from the plan: Termux had no mirror selected, and `dnutils` was a typo — correct package is `dnsutils`
+   - `termux-change-repo`, then `pkg update && pkg upgrade -y`
+   - `pkg install openssh python git nmap curl dnsutils -y`
+   - Verify: `ssh -V`, `python --version`, `git --version`, `nmap --version`
+3. VirtualBox — Windows — next
+4. Ubuntu Server — Windows VM, 2GB RAM initially — next
+5. Wireshark — Windows
+6. Cisco Packet Tracer — Windows, via NetAcad
+7. Kali Linux — Windows VM, later, 2-4GB
+
+Roadmap (7 projects):
+1. Linux server — SSH, users, permissions — DONE, Projects 1-2 above
+2. Network investigation — IP, DNS, ports, Nmap — DONE, Project 4 above
+3. Web server — HTTP, Python, hosting — DONE, Project 3 above
+4. Network simulation — Routing, switching, VLANs — Packet Tracer — NOT DONE
+5. Security assessment — Scanning, vulnerabilities, remediation — NOT DONE
+6. Automation — Python and Bash — NOT DONE
+7. Infrastructure lab — Virtualisation, backups, networking — NOT DONE
+
+Suggested GitHub repo: `my-homelab`
+```
+my-homelab/
+├── networking/
+├── linux/
+├── cybersecurity/
+├── python/
+├── server-projects/
+├── diagrams/
+└── documentation/
+```
+For every project record: goal, equipment/software, commands/config, problems, fix, screenshots/results.
+
+---
+
+## Template — copy this for the next project
+
+Project:
+Date started / finished:
+Goal:
+
+What I built:
+-
+-
+
+Commands I used:
+-
+-
+
+What went wrong, and how I fixed it:
+- Error:
+- Fix:
+
+Result / proof:
+- Screenshot:
+- It works because:
+
+What I'd do differently next time:
+
+Cleanup / wipe:
+-
