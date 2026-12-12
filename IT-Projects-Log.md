@@ -268,20 +268,101 @@ What I'd do differently next time:
 Cleanup / wipe:
 - Not wiped — this is now the laptop sandbox for future projects. Backup file: `C:\Users\amstr\ubuntu-backup.tar` (export after a clean install, restore with `wsl --import`)
 
+## Project 7 — PowerShell PC Health Check
+
+Date: 12 Dec 2026
+Goal: Write a read-only PowerShell script that reports the health of a Windows PC in one run — the first diagnostic a support tech runs when a user says their PC is slow or the internet is not working.
+
+What I built:
+- `Check-PCHealth.ps1` — reports computer name and model, Windows version and build, last boot and uptime, free disk space with a low-space warning, RAM total and free, network interfaces with IP address, gateway and DNS servers, an internet ping test and a DNS resolution test
+- The report is shown on screen and saved to `PC-Health-Report.txt`
+- The script only reads information. It changes nothing on the PC.
+
+Commands I used:
+- `.\Check-PCHealth.ps1`
+- `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` — needed once, for that PowerShell window only
+- `Get-CimInstance Win32_PhysicalMemory` — to check the physical RAM
+- Inside the script: `Get-CimInstance Win32_OperatingSystem`, `Get-CimInstance Win32_LogicalDisk`, `Get-NetIPConfiguration`, `Test-Connection`, `Resolve-DnsName`
+
+What went wrong, and how I fixed it:
+- Error 1 — `File ... cannot be loaded. The file ... is not digitally signed. You cannot run this script on the current system.`
+  - Cause: Windows blocks unsigned PowerShell scripts by default. That is a safety feature, not a bug in the script.
+  - Fix: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, then run the script again. `-Scope Process` means it only applies to that one PowerShell window; closing the window restores the protection.
+- Error 2 — The first report listed five network interfaces, most of them useless: VPN adapters and Bluetooth with 169.254.x.x addresses and placeholder DNS servers.
+  - Cause: 169.254.x.x is a self-assigned address Windows gives an adapter that could not get an address from DHCP — in practice, an adapter that is not really connected. The script was listing every interface that had any IPv4 address.
+  - Fix: changed the filter from interfaces with an IPv4 address to interfaces with a default gateway: `Where-Object { $_.IPv4DefaultGateway }`. Only the real Wi-Fi connection has a gateway, so the second report listed Wi-Fi only.
+- Surprise — RAM reported 23.2 GB visible to Windows, but the laptop was recorded as 16 GB.
+  - Check: `Get-CimInstance Win32_PhysicalMemory` showed 4 channels of 6 GB.
+  - Result: the laptop has 24 GB RAM. The earlier 16 GB figure was wrong, and the spec in this log and the README has been corrected.
+
+Result / proof:
+```
+PC Health Report
+================
+Generated: 2026-12-12 19:23:57
+
+Computer
+--------
+Name: DESKTOP-K1FJ0H5
+Manufacturer/model: LENOVO 83JR
+Operating system: Microsoft Windows 11 Home (build 26300)
+Last boot: 12/12/2026 18:11:49
+Uptime: 0 days, 1 hours, 12 minutes
+
+Disk C:
+-------
+Size: 951.6 GB
+Free: 552.8 GB (58.1%)
+Disk space OK (warning threshold: 15% free).
+
+Memory
+------
+RAM total visible to Windows: 23.2 GB
+RAM free now: 8.6 GB
+
+Network
+-------
+Interface: Wi-Fi
+  IPv4 address: 192.168.1.92
+  Default gateway: 192.168.1.1
+  DNS servers: 192.168.1.1
+Internet ping test (8.8.8.8): OK
+DNS test (microsoft.com): OK
+
+End of report.
+```
+- Disk space confirmed: 552.8 GB free, so there is room for the Active Directory virtual machine later.
+- Windows 11 Home confirmed, which means no Hyper-V — the Active Directory lab will use VirtualBox.
+- Internet and DNS both tested OK from one script run.
+
+What I learned:
+- Execution policy is a safety gate for scripts, and `-Scope Process` is the safe way through it for a script you have read and trust.
+- A 169.254.x.x address means the adapter did not get a DHCP address — a useful clue when diagnosing "no internet" tickets.
+- Filtering output matters: a report a support tech can read in ten seconds is worth more than a complete dump of every adapter.
+- Check the hardware, do not trust the spec you wrote down earlier — the laptop had 24 GB RAM, not 16 GB.
+
+What I'd do differently next time:
+- Filter the network interfaces from the start, and add a warning for high uptime, since "have you restarted it?" is a real first-line question.
+
+Cleanup / wipe:
+- Nothing to clean up. The script is read-only and the report is a text file.
+
+---
+
 ## Homelab plan — zero-cost, from the plan Amstrong shared 6 Dec 2026
 
 Equipment:
 - Samsung Galaxy A15 — Termux, SSH, Python, Nmap
-- Windows 11 laptop — AMD Ryzen AI 7 350 w/ Radeon 860M, 8 cores / 16 threads, 16GB RAM, main workstation and VMs — confirmed 7 Dec 2026
+- Windows 11 laptop — Lenovo 83JR, AMD Ryzen AI 7 350 w/ Radeon 860M, 8 cores / 16 threads, 24GB RAM, main workstation and VMs — RAM corrected 12 Dec 2026, Project 7 above
 - Ubuntu 26.04.1 LTS in WSL 2 — laptop sandbox, DONE 7 Dec 2026, Project 6 above
 - 256GB M.2 SSD — left disconnected for now, to be checked later for OTG / enclosure compatibility with the phone. Don't buy an enclosure or hub yet.
 - Home router — Wi-Fi network connecting all lab devices
 
-Note: laptop processor confirmed 7 Dec 2026 — AMD Ryzen AI 7 350. Free disk space still to confirm.
+Note: laptop processor confirmed 7 Dec 2026 — AMD Ryzen AI 7 350. Free disk space confirmed 12 Dec 2026 — 552.8 GB free of 951.6 GB.
 
-Laptop RAM budget (16GB):
+Laptop RAM budget (24GB):
 - Windows 11 and background apps: 8-10GB
-- One VM at a time: 2-4GB
+- One VM at a time: 4GB, two small VMs possible if Windows stays responsive
 - Don't run Ubuntu and Kali VMs at the same time at first
 - Use Packet Tracer without a VM, Wireshark directly on Windows
 

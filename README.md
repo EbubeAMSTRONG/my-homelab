@@ -5,7 +5,7 @@ A zero-cost home lab built from a repurposed phone and a Windows laptop — buil
 ## Equipment
 
 - **Samsung Galaxy A15** — Termux Linux server, SSH, Python, Nmap
-- **Windows 11 laptop** — AMD Ryzen AI 7 350, 8 cores / 16 threads, 16GB RAM, main workstation and VMs
+- **Windows 11 laptop** — Lenovo 83JR, AMD Ryzen AI 7 350, 8 cores / 16 threads, 24GB RAM, main workstation and VMs
 - **Ubuntu 26.04.1 LTS in WSL 2** — laptop sandbox, SSH, Nmap, Python web hosting
 - **256GB M.2 SSD** — left disconnected for now, to be checked later for OTG / enclosure compatibility
 - **Home router** — Wi-Fi network connecting all lab devices
@@ -20,6 +20,7 @@ A zero-cost home lab built from a repurposed phone and a Windows laptop — buil
 | 4 | First Nmap Scan | Network scanning, port identification, service discovery |
 | 5 | SSH Troubleshooting: IP Changed | Diagnosing timed out / refused connections, DHCP IP change |
 | 6 | Ubuntu WSL Sandbox on the Laptop | Ubuntu 26.04.1 LTS in WSL 2, SSH on port 22, Nmap scan, Python web server on port 8080 |
+| 7 | PowerShell PC Health Check | Read-only diagnostic script: uptime, disk, RAM, IP/gateway/DNS, internet and DNS tests, saved report |
 
 Full write-up for every project — commands, errors, fixes, and proof — is in:
 
@@ -31,18 +32,18 @@ Full write-up for every project — commands, errors, fixes, and proof — is in
 - SSH remote administration
 - Networking — IP, DNS, DHCP, ports, Nmap
 - Web hosting — Python HTTP server
-- Troubleshooting — timed out vs refused, IP changes, host keys
+- Troubleshooting — timed out vs refused, IP changes, host keys, 169.254.x.x self-assigned addresses
+- PowerShell — read-only diagnostics, execution policy, filtering output
 - Documentation — one log per project, so I can wipe the server and rebuild it
 
 ## What's next
 
-- Wireshark traffic analysis
-- Ubuntu Server VM on the laptop (VirtualBox, 2GB RAM)
-- Cisco Packet Tracer — routing, switching, VLANs
-- Microsoft 365 / Entra ID — via Admin Practice Lab and a free developer trial
-- Active Directory — via simulators, as my phone can't run Windows Server
-- Security assessment
-- Automation with Python and Bash
+- Backup and tested restore — restore the WSL backup as a test distro and time it
+- Networking break-and-fix — DNS, stale IP and stopped-service faults, written up as tickets
+- osTicket — a real ticketing system with departments, priorities, SLAs and 10 closed tickets
+- Active Directory — Windows Server evaluation VM in VirtualBox, OUs, users, groups and Group Policy
+- Microsoft 365 / Entra ID — shared mailbox, distribution group, MFA and sign-in logs
+- More PowerShell — bulk-create AD users from CSV, reset password / unlock account
 
 ## Why this lab
 
