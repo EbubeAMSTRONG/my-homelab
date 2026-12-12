@@ -303,7 +303,7 @@ Generated: 2026-12-12 19:23:57
 
 Computer
 --------
-Name: DESKTOP-K1FJ0H5
+Name: [redacted]
 Manufacturer/model: LENOVO 83JR
 Operating system: Microsoft Windows 11 Home (build 26300)
 Last boot: 12/12/2026 18:11:49
@@ -323,9 +323,9 @@ RAM free now: 8.6 GB
 Network
 -------
 Interface: Wi-Fi
-  IPv4 address: 192.168.1.92
-  Default gateway: 192.168.1.1
-  DNS servers: 192.168.1.1
+  IPv4 address: [redacted - private home network address]
+  Default gateway: [redacted]
+  DNS servers: [redacted]
 Internet ping test (8.8.8.8): OK
 DNS test (microsoft.com): OK
 
