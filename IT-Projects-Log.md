@@ -296,6 +296,9 @@ What went wrong, and how I fixed it:
   - Result: the laptop has 24 GB RAM. The earlier 16 GB figure was wrong, and the spec in this log and the README has been corrected.
 
 Result / proof:
+
+![Project 7 PC health report, with local IP address, gateway, DNS, laptop name and username redacted](Project7-report-redacted.png)
+
 ```
 PC Health Report
 ================
