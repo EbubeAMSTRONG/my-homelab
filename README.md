@@ -21,6 +21,7 @@ A zero-cost home lab built from a repurposed phone and a Windows laptop — buil
 | 5 | SSH Troubleshooting: IP Changed | Diagnosing timed out / refused connections, DHCP IP change |
 | 6 | Ubuntu WSL Sandbox on the Laptop | Ubuntu 26.04.1 LTS in WSL 2, SSH on port 22, Nmap scan, Python web server on port 8080 |
 | 7 | PowerShell PC Health Check | Read-only diagnostic script: uptime, disk, RAM, IP/gateway/DNS, internet and DNS tests, saved report |
+| 8 | Backup and Tested Restore | Test restore exposed a truncated backup; fresh 1.63 GB backup verified and restored in 24.7 seconds |
 
 Full write-up for every project — commands, errors, fixes, and proof — is in:
 
@@ -38,7 +39,6 @@ Full write-up for every project — commands, errors, fixes, and proof — is in
 
 ## What's next
 
-- Backup and tested restore — restore the WSL backup as a test distro and time it
 - Networking break-and-fix — DNS, stale IP and stopped-service faults, written up as tickets
 - osTicket — a real ticketing system with departments, priorities, SLAs and 10 closed tickets
 - Active Directory — Windows Server evaluation VM in VirtualBox, OUs, users, groups and Group Policy

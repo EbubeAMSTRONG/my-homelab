@@ -352,6 +352,55 @@ Cleanup / wipe:
 
 ---
 
+## Project 8 — Backup and Tested Restore
+
+Date: 12 Dec 2026
+Goal: Prove the Ubuntu WSL backup from Project 6 can actually be restored — by restoring it as a separate test distro, without touching the real Ubuntu.
+
+What I built:
+- A tested restore process: verify the backup file, restore it as `Ubuntu-Test`, prove the restored copy works, time everything, then remove only the test copy
+- A fresh, verified backup to replace the old one: `ubuntu-backup-2026-12-12.tar`, 1.63 GB
+
+Commands I used:
+- `wsl --list --verbose`
+- `Get-Item` on the backup file to check its size and date
+- `Measure-Command { wsl --import Ubuntu-Test ... }` — timed restore
+- `wsl -d Ubuntu -- bash -lc 'whoami && lsb_release -d && which ssh nmap python3 git'` — prove the real Ubuntu works
+- `wsl --shutdown`, then `Measure-Command { wsl --export Ubuntu ... }` — fresh backup, timed
+- `tar -tf <backup file>` — read through the whole archive to verify it, exit code 0 means every file is readable
+- `wsl -d Ubuntu-Test -- bash -lc '... && echo RESTORE-TEST-OK'` — prove the restored copy works
+- `wsl --unregister Ubuntu-Test` — remove only the test copy
+
+What went wrong, and how I fixed it:
+- Error — The first test restore failed after 11.1 seconds: `Truncated tar archive detected while reading data` / `bsdtar: Error exit delayed from previous errors.`
+  - Cause: the original backup from 7 Dec 2026 was only 0.21 GB and incomplete. The export had never finished, so the file looked like a backup but could never restore. `Ubuntu-Test` was not created, and the real Ubuntu was untouched.
+  - Fix: proved the real Ubuntu still worked (right user, Ubuntu 26.04.1 LTS, ssh/nmap/python3/git present), shut WSL down cleanly, and exported a fresh backup to a new filename. The fresh export took 46.6 seconds and produced a 1.63 GB file — nearly 8 times bigger than the truncated one, which confirmed the first export never completed.
+  - Then verified the fresh archive with `tar -tf` before restoring. It passed, and the timed restore of the fresh backup completed in 24.7 seconds.
+
+Result / proof:
+
+![Project 8 restore test, with username redacted](Project8-restore-test-redacted.png)
+
+- Old backup: 0.21 GB, restore FAILED in 11.1 seconds, truncated archive.
+- Fresh backup: 1.63 GB, archive check passed, restore completed in 24.7 seconds.
+- Restored copy proved working: correct user, Ubuntu 26.04.1 LTS, ssh/nmap/python3/git all present, `RESTORE-TEST-OK`.
+- Cleanup: `Ubuntu-Test` unregistered successfully, list back to Ubuntu and docker-desktop only, real Ubuntu then started and returned `REAL-UBUNTU-OK`.
+
+What I learned:
+- A backup you have never restored is just a hope. The file existing, with a sensible name and date, proved nothing — only the restore test exposed that it was incomplete.
+- File size is a clue: 0.21 GB for a whole Ubuntu install with a toolkit should have looked suspicious next to the real 1.63 GB.
+- Verify the archive before you need it: `tar -tf` reads the whole file and would have caught the truncation on day one.
+- Test restores are safe when you restore to a separate name. The real system is never at risk, and cleanup is one command aimed at the test copy only — read that command twice before pressing Enter.
+
+What I'd do differently next time:
+- Run the archive check and a test restore immediately after every backup, not five days later.
+- Keep the backup filename dated, so a fresh backup never silently overwrites the last known-good one.
+
+Cleanup / wipe:
+- `Ubuntu-Test` removed. The truncated old backup file was left in place as evidence; the fresh verified backup is the one to keep.
+
+---
+
 ## Homelab plan — zero-cost, from the plan Amstrong shared 6 Dec 2026
 
 Equipment:
